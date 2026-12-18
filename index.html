@@ -52,6 +52,21 @@
 <script>
 "use strict";
 
+/* Show a problem in the on-screen info line (and the console) instead of hiding it. */
+function uiProblem(msg, err) {
+  console.error(msg, err);
+  const info = document.getElementById("info");
+  if (!info) return;
+  let p = document.getElementById("problem");
+  if (!p) {
+    p = document.createElement("div");
+    p.id = "problem";
+    p.style.color = "#ff8a7a";
+    info.appendChild(p);
+  }
+  p.textContent = msg + (err ? " (" + ((err && err.message) || err) + ")" : "");
+}
+
 /* ===================================================================
    Setup
 =================================================================== */
@@ -150,7 +165,7 @@ window.addEventListener("keydown", e => {
   keys.add(k);
   if (k === "f") {
     if (document.fullscreenElement) document.exitFullscreen();
-    else document.body.requestFullscreen().catch(()=>{});
+    else document.body.requestFullscreen().catch(err => uiProblem("Fullscreen failed - the browser refused it", err));
   } else if (k === "m") {
     toggleDesktopMenu();
   } else if (k >= "1" && k <= "9") {
@@ -660,7 +675,11 @@ if (navigator.xr) {
     vrBtn.style.display = "block";
     if (ok) vrBtn.onclick = enterVR;
     else { vrBtn.textContent = "VR not available"; vrBtn.disabled = true; }
-  }).catch(()=>{});
+  }).catch(err => {
+    vrBtn.style.display = "block";
+    vrBtn.textContent = "VR check failed"; vrBtn.disabled = true;
+    uiProblem("Could not check for VR support - VR is off. Serve over HTTPS and open in the Quest 3 browser", err);
+  });
 } else {
   console.warn("WebXR unavailable. Serve over HTTPS and open in the Quest 3 browser.");
 }
@@ -908,7 +927,7 @@ const bgAudio = document.getElementById("bgAudio");
 bgAudio.volume = 1.0;
 
 splash.addEventListener("click", () => {
-  bgAudio.play().catch(() => {});
+  bgAudio.play().catch(err => uiProblem("Music could not start (recursive.mp3 missing, blocked or unreadable)", err));
   splash.classList.add("hidden");
   setTimeout(() => splash.remove(), 700);
 });

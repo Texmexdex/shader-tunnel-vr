@@ -14,6 +14,21 @@
 <div id="info">drag=look &middot; scroll=move &middot; F=fullscreen</div>
 <script>
 "use strict";
+
+/* Show a problem in the on-screen info line (and the console) instead of hiding it. */
+function uiProblem(msg, err) {
+  console.error(msg, err);
+  const info = document.getElementById("info");
+  if (!info) return;
+  let p = document.getElementById("problem");
+  if (!p) {
+    p = document.createElement("div");
+    p.id = "problem";
+    p.style.color = "#ff8a7a";
+    info.appendChild(p);
+  }
+  p.textContent = msg + (err ? " (" + ((err && err.message) || err) + ")" : "");
+}
 const canvas = document.getElementById("c");
 const gl = canvas.getContext("webgl", {antialias:false, alpha:false})
        || canvas.getContext("experimental-webgl");
@@ -54,7 +69,7 @@ canvas.addEventListener("wheel", e => {
 window.addEventListener("keydown", e => {
   if (e.key === "f" || e.key === "F") {
     if (document.fullscreenElement) document.exitFullscreen();
-    else document.body.requestFullscreen().catch(()=>{});
+    else document.body.requestFullscreen().catch(err => uiProblem("Fullscreen failed - the browser refused it", err));
   }
 });
 
